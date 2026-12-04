@@ -4,6 +4,10 @@
 #include <QJsonDocument>
 #include <QJsonArray>
 #include <QJsonObject>
+#include <QSysInfo>
+#include <QTextStream>
+
+#include <utility>
 
 // MoonlightVibe checks its OWN releases. Upstream Moonlight's manifest
 // (moonlight-stream.org/updates/qt.json) describes upstream's versions, so reading it would tell
