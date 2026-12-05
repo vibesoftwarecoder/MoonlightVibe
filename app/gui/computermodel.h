@@ -1,8 +1,11 @@
+#pragma once
+
 #include "backend/computermanager.h"
 #include "streaming/session.h"
 
 #include <QAbstractListModel>
 #include <QVariantMap>
+#include <QVector>
 
 class ComputerModel : public QAbstractListModel
 {

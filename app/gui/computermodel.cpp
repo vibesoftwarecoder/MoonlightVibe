@@ -1,6 +1,7 @@
 #include "computermodel.h"
 
 #include <QSettings>
+#include <QRunnable>
 #include <QThreadPool>
 
 #define SER_SEATPREFS "seatprefs"

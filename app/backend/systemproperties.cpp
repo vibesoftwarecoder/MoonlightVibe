@@ -7,6 +7,8 @@
 #include <QGuiApplication>
 #include <QLibraryInfo>
 #include <QUrl>
+#include <QSysInfo>
+#include <QThread>
 
 #include "streaming/session.h"
 #include "streaming/streamutils.h"

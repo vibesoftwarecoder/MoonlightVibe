@@ -6,16 +6,30 @@
 #include <QQuickStyle>
 #include <QMutex>
 #include <QtDebug>
+#include <QNetworkProxy>
 #include <QNetworkProxyFactory>
-#include <QPalette>
 #include <QFont>
 #include <QCursor>
 #include <QElapsedTimer>
 #include <QSettings>
 #include <QTemporaryFile>
 #include <QRegularExpression>
+#include <QAtomicInt>
+#include <QTextStream>
+#include <QThreadPool>
+#include <QRunnable>
+#include <QTime>
+#include <QDateTime>
+#include <QDir>
+#include <QSettings>
+#include <QSurfaceFormat>
+#include <QUrl>
+
+#include <stdio.h>
+#include <stdlib.h>
 
 #ifdef Q_OS_UNIX
+#include <errno.h>
 #include <sys/socket.h>
 #include <signal.h>
 #endif
@@ -97,6 +111,7 @@ void setDiagnosticLoggingEnabled(bool enabled)
     s_SuppressVerboseOutput.storeRelaxed(!enabled);
     qInfo() << "Diagnostic logging" << (enabled ? "enabled" : "disabled");
 }
+static QRegularExpression k_ClientCertRegex("&clientcert=\\w+");
 #ifdef LOG_TO_FILE
 // Max log file size of 10 MB
 static const uint64_t k_MaxLogSizeBytes = 10 * 1024 * 1024;
@@ -145,9 +160,13 @@ void logToLoggerStream(QString& message)
     }
 #endif
 
-    // Strip session encryption keys and IVs from the logs
+    // Strip session encryption keys, IVs, and client certificate from the logs
+    //
+    // NB: The client certificate is redacted for log line length reasons, since
+    // certificates (especially PQC ones) can be particularly massive.
     message.replace(k_RikeyRegex, "&rikey=REDACTED");
     message.replace(k_RikeyIdRegex, "&rikeyid=REDACTED");
+    message.replace(k_ClientCertRegex, "&clientcert=REDACTED");
 
 #ifdef LOG_TO_FILE
     auto oldLogSize = s_LogBytesWritten.fetchAndAddRelaxed(message.size());
